@@ -44,3 +44,56 @@ Details will be updated as each task is implemented. Do not treat items above as
 
 The challenge requires a bio length limit but does not specify a numeric
 maximum. We use a 160-character maximum as an implementation assumption.
+
+
+## Task 2 — Cache Stale Reads
+
+The cache layer is implemented in `src/cache/`.
+
+### Cache key strategy
+
+Cache keys include the request pathname and canonicalized query parameters.
+Query parameters are sorted before generating the key, so equivalent requests
+with different parameter ordering share the same cache entry.
+
+For example:
+
+- `/users?userId=101&page=1`
+- `/users?page=1&userId=101`
+
+produce the same cache key.
+
+Different user IDs produce different cache keys, preventing cross-user cache
+leakage.
+
+### Mutation invalidation
+
+After a successful POST mutation, cached list entries for the affected
+`userId` are invalidated.
+
+The mutation endpoint and list endpoint may have different paths, such as:
+
+- `POST /users/1?userId=101`
+- `GET /users?userId=101`
+
+Therefore invalidation is scoped by `userId` rather than requiring the
+mutation and list paths to be identical.
+
+The next GET after a successful mutation is therefore a cache miss and
+retrieves fresh data.
+
+### Error handling
+
+Failed GET responses are not cached.
+
+Failed POST requests do not invalidate existing cache entries.
+
+### Logging
+
+The cache client logs:
+
+- cache hits
+- cache misses
+- mutation timestamps
+
+These behaviors are covered by mocked-fetch tests.

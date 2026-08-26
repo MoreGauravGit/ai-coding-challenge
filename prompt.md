@@ -360,3 +360,178 @@ Append this exact prompt to the existing root prompt.md.
 Do not implement Task 2.
 
 STOP after Task 1 and its tests are complete.
+
+
+---
+
+## Prompt 6 — Review Task 1 implementation
+
+Task 1 is implemented. Review the current implementation against the exact
+Profile Settings Form requirements from the challenge.
+
+Check:
+
+- display name validation
+- optional phone
+- phone country-code validation
+- optional website
+- HTTP/HTTPS website validation
+- example.com rejection
+- bio length limit
+- inline errors
+- accessible labels
+- responsive UI
+- submit disabled until valid
+- valid fields retained after partial failure
+- success banner
+- URL error clearing
+- unit/component test coverage
+
+Identify any issues, unnecessary complexity, or missing requirements.
+
+Do not implement Task 2 yet.
+
+---
+
+## Prompt 7 — Correct profile validation tests
+
+Review and correct `tests/profileValidation.test.ts`.
+
+Ensure the tests cover:
+
+- valid display name
+- invalid/empty display name
+- empty phone is valid
+- valid country-code phone
+- invalid phone
+- empty website is valid
+- valid HTTP URL
+- valid HTTPS URL
+- example.com without scheme
+- invalid non-HTTP(S) URL
+- bio within the length limit
+- bio over the length limit
+- overall profile validity
+
+Remove duplicate test content if present.
+
+Keep the tests aligned with the existing implementation and challenge
+requirements.
+
+Do not implement Task 2.
+
+---
+
+## Prompt 8 — Correct ProfileForm component tests
+
+Review and correct `tests/ProfileForm.test.tsx`.
+
+Ensure the tests cover:
+
+- submit disabled when invalid
+- submit enabled when valid
+- inline errors
+- errors near the relevant fields
+- invalid example.com URL
+- URL error clears after correction
+- valid field values remain when another field fails
+- successful submission
+- successful submission does not clear fields
+- bio length limit
+- optional phone and website fields
+
+Keep the tests focused on user-visible behavior.
+
+Do not implement Task 2.
+
+---
+
+## Prompt 9 — Final Task 1 verification
+
+Perform a final verification of Task 1 only.
+
+Check the implementation against every requirement in the original
+Profile Settings Form challenge description.
+
+Run:
+
+npm run test:run
+
+and:
+
+npm run build
+
+Report:
+
+1. Test result
+2. Production build result
+3. Files changed
+4. Requirements satisfied
+5. Any remaining assumptions or limitations
+
+Do not implement Task 2.
+
+STOP after verification.
+
+---
+
+## Task 2 — Cache Stale Reads
+
+### Prompt 10 — Implement cache key strategy
+
+Create the Task 2 cache-key layer for the Cache Stale Reads challenge.
+
+The cache key must include query parameters, especially userId, so different
+users cannot share cached list results.
+
+Normalize query parameter ordering so equivalent requests produce the same
+cache key.
+
+Keep the implementation in `src/cache/` and use TypeScript.
+
+Do not modify Task 1.
+
+---
+
+### Prompt 11 — Implement cache client
+
+Implement the Task 2 data-fetch/cache layer using mocked fetch in tests.
+
+Requirements:
+
+- GET cache hit/miss behavior
+- cache hit/miss logging
+- successful GET responses cached
+- failed GET responses not cached
+- POST mutation support
+- mutation timestamp logging
+- successful POST invalidates relevant user cache entries
+- failed POST does not invalidate the cache
+- GET after successful mutation must fetch fresh data
+- different user IDs must never share cached results
+
+Keep the implementation simple and defensible.
+
+Do not implement unrelated features.
+
+---
+
+### Prompt 12 — Fix stale-read invalidation
+
+The test for fresh data after a successful POST is failing because the mutation
+endpoint can have a different pathname from the cached list endpoint.
+
+For example:
+
+POST /users/1?userId=101
+
+while the cached list is:
+
+GET /users?userId=101
+
+Fix the cache invalidation logic so successful mutations invalidate cached
+entries for the affected userId without requiring identical pathnames.
+
+Do not weaken or modify the failing test just to make it pass.
+
+Run the complete test suite after fixing the implementation.
