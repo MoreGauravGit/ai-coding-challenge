@@ -40,3 +40,7 @@ Details will be updated as each task is implemented. Do not treat items above as
 - **Trade-off:** a Vite SPA is enough to demonstrate the form and a mocked cache client; there is no production API.
 - **Trade-off:** cache invalidation is simpler to explain and test than a full HTTP cache (ETag/304). ETag may be added later if time remains.
 - **Future work:** Task 2 cache client and its tests.
+### Bio Length Assumption
+
+The challenge requires a bio length limit but does not specify a numeric
+maximum. We use a 160-character maximum as an implementation assumption.

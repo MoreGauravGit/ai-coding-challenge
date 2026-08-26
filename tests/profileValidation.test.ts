@@ -32,12 +32,16 @@ describe("validatePhone", () => {
     expect(validatePhone("+14155552671")).toBeUndefined();
   });
 
+  it("accepts an Indian country-code phone", () => {
+    expect(validatePhone("+919876543210")).toBeUndefined();
+  });
+
   it("rejects a phone without a country code", () => {
-    expect(validatePhone("4155552671")).toMatch(/country code/);
+    expect(validatePhone("4155552671")).toMatch(/country code/i);
   });
 
   it("rejects a phone that is too short", () => {
-    expect(validatePhone("+12")).toMatch(/country code/);
+    expect(validatePhone("+12")).toMatch(/country code/i);
   });
 });
 
@@ -71,13 +75,15 @@ describe("validateWebsite", () => {
 describe("validateBio", () => {
   it("accepts a bio within the length limit", () => {
     expect(validateBio("Short bio")).toBeUndefined();
-    expect(validateBio("a".repeat(BIO_MAX_LENGTH))).toBeUndefined();
+    expect(
+      validateBio("a".repeat(BIO_MAX_LENGTH)),
+    ).toBeUndefined();
   });
 
   it("rejects a bio over the length limit", () => {
-    expect(validateBio("a".repeat(BIO_MAX_LENGTH + 1))).toMatch(
-      String(BIO_MAX_LENGTH),
-    );
+    expect(
+      validateBio("a".repeat(BIO_MAX_LENGTH + 1)),
+    ).toMatch(String(BIO_MAX_LENGTH));
   });
 });
 
@@ -100,6 +106,50 @@ describe("isProfileValid", () => {
         phone: "",
         website: "",
         bio: "",
+      }),
+    ).toBe(false);
+  });
+
+  it("is valid when optional phone and website are empty", () => {
+    expect(
+      isProfileValid({
+        displayName: "Ada",
+        phone: "",
+        website: "",
+        bio: "",
+      }),
+    ).toBe(true);
+  });
+
+  it("is invalid when the phone is provided but invalid", () => {
+    expect(
+      isProfileValid({
+        displayName: "Ada",
+        phone: "1234567890",
+        website: "",
+        bio: "",
+      }),
+    ).toBe(false);
+  });
+
+  it("is invalid when the website is provided but invalid", () => {
+    expect(
+      isProfileValid({
+        displayName: "Ada",
+        phone: "",
+        website: "example.com",
+        bio: "",
+      }),
+    ).toBe(false);
+  });
+
+  it("is invalid when the bio exceeds the limit", () => {
+    expect(
+      isProfileValid({
+        displayName: "Ada",
+        phone: "",
+        website: "",
+        bio: "a".repeat(BIO_MAX_LENGTH + 1),
       }),
     ).toBe(false);
   });
