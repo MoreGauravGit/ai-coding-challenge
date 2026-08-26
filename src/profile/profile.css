@@ -1,0 +1,84 @@
+.profile {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.profile__hint {
+  margin: 0;
+  color: #444;
+}
+
+.profile__success {
+  margin: 0;
+  padding: 0.75rem 1rem;
+  border-radius: 0.375rem;
+  background: #e6f4ea;
+  color: #0d5c2e;
+}
+
+.profile__form {
+  display: grid;
+  gap: 1rem;
+}
+
+.profile__field {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.profile__field input,
+.profile__field textarea {
+  width: 100%;
+  padding: 0.5rem 0.65rem;
+  border: 1px solid #ccc;
+  border-radius: 0.375rem;
+  font: inherit;
+}
+
+.profile__field input[aria-invalid="true"],
+.profile__field textarea[aria-invalid="true"] {
+  border-color: #b42318;
+}
+
+.profile__error {
+  margin: 0;
+  color: #b42318;
+  font-size: 0.9rem;
+}
+
+.profile__count {
+  margin: 0;
+  font-size: 0.85rem;
+  color: #555;
+}
+
+.profile__form button {
+  justify-self: start;
+  padding: 0.55rem 1rem;
+  border: 0;
+  border-radius: 0.375rem;
+  background: #1a1a1a;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+
+.profile__form button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+@media (min-width: 40rem) {
+  .profile__form {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .profile__field:nth-child(1),
+  .profile__field:nth-child(4),
+  .profile__form button {
+    grid-column: 1 / -1;
+  }
+}
