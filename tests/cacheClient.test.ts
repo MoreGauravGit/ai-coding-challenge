@@ -210,7 +210,9 @@ describe("CacheClient", () => {
 
     await expect(
       client.get("/users?userId=101"),
-    ).rejects.toThrow("GET request failed");
+    ).rejects.toThrow(
+      "GET request failed",
+    );
 
     const result = await client.get(
       "/users?userId=101",
@@ -259,5 +261,93 @@ describe("CacheClient", () => {
     expect(
       logs.some((log) => log.includes("timestamp=")),
     ).toBe(true);
+  });
+
+  it("handles GET network errors without caching the result", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockRejectedValueOnce(
+        new Error("Network unavailable"),
+      )
+      .mockResolvedValueOnce(
+        createResponse([
+          { id: 1, name: "Fresh Data" },
+        ]),
+      );
+
+    const logs: string[] = [];
+
+    const client = new CacheClient({
+      fetchImpl: fetchMock,
+      logger: (message) => logs.push(message),
+    });
+
+    await expect(
+      client.get("/users?userId=101"),
+    ).rejects.toThrow(
+      "Unable to fetch /users?userId=101: Network unavailable",
+    );
+
+    expect(
+      logs.some((log) =>
+        log.includes("[network error] GET"),
+      ),
+    ).toBe(true);
+
+    const result = await client.get(
+      "/users?userId=101",
+    );
+
+    expect(result).toEqual([
+      { id: 1, name: "Fresh Data" },
+    ]);
+
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("handles POST network errors without invalidating the cache", async () => {
+    const fetchMock = vi
+      .fn()
+      .mockResolvedValueOnce(
+        createResponse([
+          { id: 1, name: "Original" },
+        ]),
+      )
+      .mockRejectedValueOnce(
+        new Error("Network unavailable"),
+      );
+
+    const logs: string[] = [];
+
+    const client = new CacheClient({
+      fetchImpl: fetchMock,
+      logger: (message) => logs.push(message),
+    });
+
+    await client.get("/users?userId=101");
+
+    await expect(
+      client.post("/users/1?userId=101", {
+        name: "Updated",
+      }),
+    ).rejects.toThrow(
+      "Unable to update /users/1?userId=101: Network unavailable",
+    );
+
+    expect(
+      logs.some((log) =>
+        log.includes("[network error] POST"),
+      ),
+    ).toBe(true);
+
+    const result = await client.get(
+      "/users?userId=101",
+    );
+
+    expect(result).toEqual([
+      { id: 1, name: "Original" },
+    ]);
+
+    expect(fetchMock).toHaveBeenCalledTimes(2);
   });
 });

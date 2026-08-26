@@ -4,11 +4,9 @@ import type { ProfileFieldErrors, ProfileFormValues } from "./types";
 export const BIO_MAX_LENGTH = 160;
 
 /**
- * E.164-style: + then country code (first digit 1–9) and subscriber number.
- * Total 8–15 digits after +. Empty is handled by the caller (phone is optional).
- *//**
- * E.164-style: + followed by 7–15 digits.
+ * E.164-style phone format: + followed by 7–15 digits.
  * The first digit must be 1–9.
+ * Empty values are valid because the phone field is optional.
  */
 export const PHONE_PATTERN = /^\+[1-9]\d{6,14}$/;
 

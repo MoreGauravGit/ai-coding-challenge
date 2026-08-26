@@ -4,7 +4,6 @@ type Logger = (message: string) => void;
 
 interface CacheEntry<T> {
   data: T;
-  etag?: string;
   cachedAt: number;
 }
 
@@ -37,24 +36,36 @@ export class CacheClient {
 
     this.logger(`[cache miss] ${key}`);
 
-    const response = await this.fetchImpl(url);
+    try {
+      const response = await this.fetchImpl(url);
 
-    if (!response.ok) {
+      if (!response.ok) {
+        throw new Error(
+          `GET request failed with status ${response.status}`,
+        );
+      }
+
+      const data = (await response.json()) as T;
+
+      this.cache.set(key, {
+        data,
+        cachedAt: Date.now(),
+      });
+
+      return data;
+    } catch (error) {
+      this.logger(`[network error] GET ${url}`);
+
+      if (error instanceof Error) {
+        throw new Error(
+          `Unable to fetch ${url}: ${error.message}`,
+        );
+      }
+
       throw new Error(
-        `GET request failed with status ${response.status}`,
+        `Unable to fetch ${url}. Please try again.`,
       );
     }
-
-    const data = (await response.json()) as T;
-    const etag = response.headers.get("ETag") ?? undefined;
-
-    this.cache.set(key, {
-      data,
-      etag,
-      cachedAt: Date.now(),
-    });
-
-    return data;
   }
 
   async post<TResponse>(
@@ -67,25 +78,39 @@ export class CacheClient {
       `[mutation] POST ${url} timestamp=${mutationTimestamp}`,
     );
 
-    const response = await this.fetchImpl(url, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify(payload),
-    });
+    try {
+      const response = await this.fetchImpl(url, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(payload),
+      });
 
-    if (!response.ok) {
+      if (!response.ok) {
+        throw new Error(
+          `POST request failed with status ${response.status}`,
+        );
+      }
+
+      const result = (await response.json()) as TResponse;
+
+      this.invalidate(url);
+
+      return result;
+    } catch (error) {
+      this.logger(`[network error] POST ${url}`);
+
+      if (error instanceof Error) {
+        throw new Error(
+          `Unable to update ${url}: ${error.message}`,
+        );
+      }
+
       throw new Error(
-        `POST request failed with status ${response.status}`,
+        `Unable to update ${url}. Please try again.`,
       );
     }
-
-    const result = (await response.json()) as TResponse;
-
-    this.invalidate(url);
-
-    return result;
   }
 
   invalidate(mutationUrl: string): void {
@@ -102,14 +127,11 @@ export class CacheClient {
         "http://localhost",
       );
 
-      // If the mutation has no userId, invalidate all cached lists.
       if (userId === null) {
         this.cache.delete(key);
         continue;
       }
 
-      // Invalidate every cached list belonging to the same user.
-      // The mutation URL may be /users/1 while the cached list is /users.
       if (
         cachedUrl.searchParams.get("userId") === userId
       ) {
